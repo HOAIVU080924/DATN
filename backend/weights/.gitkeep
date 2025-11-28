@@ -1,0 +1,7 @@
+# Place your model weights here:
+# - best_finetune_model.h5
+# - best_swinS_food.pth
+# - Final_resunet.keras
+# - Food_depth_anything_v2_vits.pth
+# - classes.csv
+

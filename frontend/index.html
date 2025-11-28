@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Food Volume & Calorie Estimation</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🍽️ Food Volume & Calorie Estimation</h1>
+            <p class="subtitle">Upload an image to estimate food volume and calories</p>
+        </header>
+
+        <main>
+            <div class="upload-section">
+                <div class="upload-box" id="uploadBox">
+                    <input type="file" id="imageInput" accept="image/*" hidden>
+                    <div class="upload-content">
+                        <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 15v4a2 2 2 0 0 1-2 2H5a2 2 2 0 0 1-2-2v-4"></path>
+                            <polyline points="17 8 12 3 7 8"></polyline>
+                            <line x1="12" y1="3" x2="12" y2="15"></line>
+                        </svg>
+                        <p>Click to upload or drag and drop</p>
+                        <p class="upload-hint">PNG, JPG, JPEG up to 10MB</p>
+                    </div>
+                </div>
+
+                <div class="model-select-row">
+                    <div class="model-select">
+                        <label for="clfModel">Classification model</label>
+                        <select id="clfModel">
+                            <option value="auto" selected>Auto (EfficientNet + Swin + ConvNeXt)</option>
+                            <option value="efficientnet">EfficientNet only</option>
+                            <option value="swin">Swin Transformer only</option>
+                            <option value="convnext">ConvNeXt only</option>
+                        </select>
+                    </div>
+                    <div class="model-select">
+                        <label for="segModel">Segmentation model</label>
+                        <select id="segModel">
+                            <option value="resunet" selected>ResUNet</option>
+                            <option value="unet">UNet</option>
+                        </select>
+                    </div>
+                </div>
+
+                <button id="predictBtn" class="predict-btn" disabled>Predict</button>
+            </div>
+
+            <div class="results-section" id="resultsSection" style="display: none;">
+                <div class="images-grid">
+                    <div class="image-card">
+                        <h3>Original Image</h3>
+                        <img id="originalImage" alt="Original">
+                    </div>
+                    <div class="image-card">
+                        <h3>Segmentation Mask</h3>
+                        <img id="maskImage" alt="Mask">
+                    </div>
+                    <div class="image-card">
+                        <h3>Depth Map</h3>
+                        <img id="depthImage" alt="Depth">
+                    </div>
+                </div>
+
+                <div class="predictions-card">
+                    <h2>Predictions</h2>
+                    <div class="predictions-grid">
+                        <div class="prediction-item">
+                            <label>Food Item</label>
+                            <div class="value" id="className">-</div>
+                        </div>
+                        <div class="prediction-item">
+                            <label>Confidence</label>
+                            <div class="value" id="confidence">-</div>
+                        </div>
+                        <div class="prediction-item">
+                            <label>Total Volume</label>
+                            <div class="value" id="totalVolume">-</div>
+                        </div>
+                        <div class="prediction-item">
+                            <label>Total Calories</label>
+                            <div class="value highlight" id="totalCalories">-</div>
+                        </div>
+                        <div class="prediction-item">
+                            <label>Calories per cm³</label>
+                            <div class="value" id="calPerCm3">-</div>
+                        </div>
+                        <div class="prediction-item">
+                            <label>Classification model</label>
+                            <div class="value" id="clfModelUsed">-</div>
+                        </div>
+                        <div class="prediction-item">
+                            <label>Segmentation model</label>
+                            <div class="value" id="segModelUsed">-</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="debug-card">
+                    <h3>Debug Information</h3>
+                    <div class="debug-grid">
+                        <div class="debug-item">
+                            <label>Pixel Count</label>
+                            <div class="value" id="pixelCount">-</div>
+                        </div>
+                        <div class="debug-item">
+                            <label>Pixel Area (min)</label>
+                            <div class="value" id="pixelAreaMin">-</div>
+                        </div>
+                        <div class="debug-item">
+                            <label>Pixel Area (max)</label>
+                            <div class="value" id="pixelAreaMax">-</div>
+                        </div>
+                        <div class="debug-item">
+                            <label>Pixel Volume (min)</label>
+                            <div class="value" id="pixelVolumeMin">-</div>
+                        </div>
+                        <div class="debug-item">
+                            <label>Pixel Volume (max)</label>
+                            <div class="value" id="pixelVolumeMax">-</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="loading" id="loading" style="display: none;">
+                <div class="spinner"></div>
+                <p>Processing image...</p>
+            </div>
+
+            <div class="error" id="error" style="display: none;"></div>
+        </main>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
+
