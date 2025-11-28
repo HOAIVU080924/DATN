@@ -1,6 +1,8 @@
-# Food Volume & Calorie Estimation
+﻿# Food Volume & Calorie Estimation
 
 Ứng dụng web demo để ước tính thể tích và calo của món ăn từ ảnh sử dụng Deep Learning.
+
+Dataset: https://www.kaggle.com/datasets/mleodut/food-dataset
 
 ## 🏗️ Cấu trúc Project
 
