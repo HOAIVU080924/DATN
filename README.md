@@ -8,26 +8,29 @@ Báo cáo: https://drive.google.com/drive/folders/10JJyjnp4vOG2d6N1kJyEN7nTrFJqg
 ## 🏗️ Cấu trúc Project
 
 ```
-App/
+Calories Estimation for Food/
 ├── backend/
 │   ├── main.py                 # FastAPI application
 │   ├── models/
 │   │   ├── __init__.py
-│   │   ├── classification.py  # EfficientNet + Swin Transformer
-│   │   ├── segmentation.py    # ResUNet
+│   │   ├── classification.py  # EfficientNet + Swin Transformer + ConvNeXt
+│   │   ├── segmentation.py    # ResUNet + UNet
 │   │   ├── depth.py           # Depth Anything V2
 │   │   └── volume.py          # Volume & calorie calculation
 │   ├── utils/
 │   │   ├── __init__.py
 │   │   ├── preprocess.py       # Image preprocessing
 │   │   └── postprocess.py      # Image postprocessing
-│   ├── weights/                # Model weights (cần đặt các file model vào đây)
-│   │   ├── best_finetune_model.h5
-│   │   ├── best_swinS_food.pth
+│   ├── weights/                # Model weights
+│   │   ├── Model_Efficientnet.h5
+│   │   ├── Model_Swin_Transformer.pth
+│   │   ├── Model_ConvNeXt.pth
 │   │   ├── Final_resunet.keras
-│   │   ├── Food_depth_anything_v2_vits.pth
+│   │   ├── Final_unet.keras
+│   │   ├── depth_anything_v2_vits.pth
 │   │   └── classes.csv
 │   ├── outputs/                # Generated mask and depth images
+│   ├── Depth-Anything-V2/      # Depth Anything V2 library
 │   └── requirements.txt
 └── frontend/
     ├── index.html
@@ -48,11 +51,13 @@ pip install -r requirements.txt
 
 Bạn cần đặt các file model sau vào thư mục `backend/weights/`:
 
-- `best_finetune_model.h5` - EfficientNet model
-- `best_swinS_food.pth` - Swin Transformer model
+- `Model_Efficientnet.h5` - EfficientNet classification model
+- `Model_Swin_Transformer.pth` - Swin Transformer classification model
+- `Model_ConvNeXt.pth` - ConvNeXt classification model
 - `Final_resunet.keras` - ResUNet segmentation model
-- `Food_depth_anything_v2_vits.pth` - Depth Anything V2 model
-- `classes.csv` - Danh sách các class (mỗi dòng một tên class)
+- `Final_unet.keras` - UNet segmentation model (tùy chọn)
+- `depth_anything_v2_vits.pth` - Depth Anything V2 depth estimation model
+- `classes.csv` - Danh sách các class với cột `class_name` và `calories_per_cm3`
 
 ### 3. Chạy backend
 
@@ -87,7 +92,10 @@ Upload ảnh để dự đoán thể tích và calo.
 **Request:**
 - Method: `POST`
 - Content-Type: `multipart/form-data`
-- Body: `file` (image file)
+- Body: 
+  - `file` (image file) - Ảnh món ăn cần phân tích
+  - `clf_model` (optional, default: "auto") - Model classification: "auto", "efficientnet", "swin", "convnext"
+  - `seg_model` (optional, default: "resunet") - Model segmentation: "resunet", "unet"
 
 **Response:**
 ```json
@@ -97,6 +105,8 @@ Upload ảnh để dự đoán thể tích và calo.
   "cal_per_cm3": 2.5,
   "total_volume": 150.5,
   "total_calories": 376.25,
+  "classification_model": "Efficientnet",
+  "segmentation_model": "ResUNet",
   "debug": {
     "pixel_count": 5000,
     "pixel_area_min": 0.01,
@@ -111,11 +121,11 @@ Upload ảnh để dự đoán thể tích và calo.
 
 ## 🔄 Pipeline xử lý
 
-1. **Classification**: Sử dụng EfficientNet + Swin Transformer để phân loại món ăn
-2. **Segmentation**: Sử dụng ResUNet để tạo mask
-3. **Depth Estimation**: Sử dụng Depth Anything V2 để ước tính độ sâu
+1. **Classification**: Sử dụng EfficientNet, Swin Transformer, hoặc ConvNeXt để phân loại món ăn (có thể chọn model hoặc dùng "auto" để chọn model có confidence cao nhất)
+2. **Segmentation**: Sử dụng ResUNet hoặc UNet để tạo mask (có thể chọn model)
+3. **Depth Estimation**: Sử dụng Depth Anything V2 (ViT-S) để ước tính độ sâu
 4. **Volume Calculation**: Tính thể tích từ mask và depth map
-5. **Calorie Calculation**: Tính calo từ thể tích và calo/cm³
+5. **Calorie Calculation**: Tính calo từ thể tích và calo/cm³ (lấy từ classes.csv)
 
 ## 📝 Công thức tính toán
 
@@ -126,9 +136,16 @@ Upload ảnh để dự đoán thể tích và calo.
 
 ## 🛠️ Công nghệ sử dụng
 
-- **Backend**: FastAPI, TensorFlow, PyTorch
+- **Backend**: FastAPI, TensorFlow/Keras, PyTorch
 - **Frontend**: HTML, CSS, JavaScript (vanilla)
-- **Models**: EfficientNet, Swin Transformer, ResUNet, Depth Anything V2
+- **Classification Models**: 
+  - EfficientNet (TensorFlow/Keras)
+  - Swin Transformer (PyTorch)
+  - ConvNeXt (PyTorch)
+- **Segmentation Models**: 
+  - ResUNet (TensorFlow/Keras)
+  - UNet (TensorFlow/Keras)
+- **Depth Estimation**: Depth Anything V2 ViT-S (PyTorch)
 
 ## 📄 License
 
